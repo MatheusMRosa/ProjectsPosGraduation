@@ -2,9 +2,11 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import warnings
-np.random.seed(42) # Reprodutibilidade
-plt.style.use('default') # Estilo consistente
-warnings.filterwarnings('ignore') # Suprime warnings não-críticos
+
+np.random.seed(42)  # Reprodutibilidade
+plt.style.use("default")  # Estilo consistente
+warnings.filterwarnings("ignore")  # Suprime warnings não-críticos
+
 
 class NaiveBayesSimples:
     """

@@ -26,7 +26,7 @@ print(f"Por cada m² adicional, o preço aumenta R${modelo.coeficiente*1000:.0f}
 # Visualizar resultados
 modelo.plotar_resultados(area, preco, "Preço vs Área da Casa")
 # Fazer predição para casa nova
-casa_nova = 95 # m²
+casa_nova = 95  # m²
 preco_estimado = modelo.predizer(np.array([casa_nova]))[0]
 print(f"Casa de {casa_nova}m²: R$ {preco_estimado:.0f}k")
 
@@ -54,11 +54,13 @@ nota = np.array([3.5, 4.2, 5.1, 6.0, 6.8, 7.5, 8.2, 8.9])
 modelo = RegressaoLinearSimples()
 modelo.ajustar(horas_estudo, nota)
 metricas = modelo.calcular_metricas(horas_estudo, nota)
-print(f"Cada hora adicional de estudo aumenta a nota em {modelo.coeficiente:.2f} pontos")
+print(
+    f"Cada hora adicional de estudo aumenta a nota em {modelo.coeficiente:.2f} pontos"
+)
 print(f"O modelo explica {metricas['R²']*100:.1f}% da variação nas notas")
 
 y_pred = modelo.predizer(x)
 residuos = y - y_pred
 # Verificações importantes:
-print(f"Média dos resíduos: {np.mean(residuos):.4f}") # Deve ser ~0
+print(f"Média dos resíduos: {np.mean(residuos):.4f}")  # Deve ser ~0
 print(f"Desvio padrão: {np.std(residuos):.4f}")
