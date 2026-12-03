@@ -13,6 +13,7 @@ from sklearn.model_selection import (
 from sklearn.naive_bayes import (
     BernoulliNB,
     CategoricalNB,
+    ComplementNB,
     GaussianNB,
     MultinomialNB,
 )
@@ -22,18 +23,27 @@ from sklearn.utils.validation import check_X_y
 class NaiveBayesAvancado:
     """Treina variantes de Naive Bayes, compara hiperparâmetros e avalia resultados."""
 
-    def __init__(self, variante="gaussian", random_state=42):
+    def __init__(self, variante="gaussiano", alpha=1.0, random_state=42):
         variantes = {
-            "gaussian": GaussianNB,
-            "multinomial": MultinomialNB,
-            "bernoulli": BernoulliNB,
-            "categorical": CategoricalNB,
+            "gaussiano": "gaussian",
+            "gaussian": "gaussian",
+            "multinomial": "multinomial",
+            "bernoulli": "bernoulli",
+            "categorical": "categorical",
+            "complement": "complement",
         }
         if variante not in variantes:
             nomes = ", ".join(variantes)
             raise ValueError(f"variante deve ser uma destas opções: {nomes}.")
+        if isinstance(alpha, (bool, np.bool_)) or not isinstance(
+            alpha, (int, float, np.integer, np.floating)
+        ):
+            raise TypeError("alpha deve ser um número.")
+        if not np.isfinite(alpha) or alpha < 0:
+            raise ValueError("alpha deve ser um número finito não negativo.")
 
-        self.variante = variante
+        self.variante = variantes[variante]
+        self.alpha = float(alpha)
         self.random_state = random_state
         self.modelo_ = None
         self.busca_ = None
@@ -54,7 +64,7 @@ class NaiveBayesAvancado:
                 f"A variante {self.variante} exige uma matriz densa."
             )
 
-        if self.variante in ("multinomial", "categorical"):
+        if self.variante in ("multinomial", "categorical", "complement"):
             valores = X.data if sparse.issparse(X) else X
             if np.any(valores < 0):
                 raise ValueError(
@@ -73,12 +83,15 @@ class NaiveBayesAvancado:
 
     def _criar_modelo(self):
         if self.variante == "categorical":
-            return CategoricalNB(min_categories=self._min_categorias)
+            return CategoricalNB(
+                alpha=self.alpha, min_categories=self._min_categorias
+            )
 
         modelos = {
             "gaussian": GaussianNB(),
-            "multinomial": MultinomialNB(),
-            "bernoulli": BernoulliNB(),
+            "multinomial": MultinomialNB(alpha=self.alpha),
+            "bernoulli": BernoulliNB(alpha=self.alpha, binarize=0.0),
+            "complement": ComplementNB(alpha=self.alpha),
         }
         return modelos[self.variante]
 
