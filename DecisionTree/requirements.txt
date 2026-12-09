@@ -1,7 +1,0 @@
-graphviz
-Python >= 3.7
-NumPy >= 1.19.0
-Pandas >= 1.1.0
-Matplotlib >= 3.3.0
-Seaborn >= 0.11.0
-Scikit-learn >= 0.24.0
