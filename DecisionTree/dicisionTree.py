@@ -1,4 +1,7 @@
-from noDaArvore import NoArvore
+if __package__:
+    from .noDaArvore import NoArvore
+else:
+    from noDaArvore import NoArvore
 import numpy as np
 
 class ArvoreDecisao:

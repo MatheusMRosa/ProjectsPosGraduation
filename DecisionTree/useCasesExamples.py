@@ -1,6 +1,14 @@
 # Características: idade, pressão_sistólica, frequência_cardíaca, temperatura
 # Classes: emergência, urgente, normal
-from DecisionTree.dicisionTree import ArvoreDecisao
+if __package__:
+    from .ID3 import ID3
+    from .dicisionTree import ArvoreDecisao
+    from .ID3 import visualizar_arvore
+else:
+    from ID3 import ID3
+    from dicisionTree import ArvoreDecisao
+    from ID3 import visualizar_arvore
+from pathlib import Path
 
 
 regras_triagem = [
@@ -9,6 +17,94 @@ regras_triagem = [
 "SE temperatura > 39 ENTÃO urgente",
 "SENÃO normal"
 ]
+
+# ID3 trabalha com categorias, então os valores numéricos são agrupados
+# conforme os limites das regras acima.
+exemplos_triagem = [
+    {
+        "pressão_sistólica": "acima de 180",
+        "frequência_cardíaca": "120 ou menos",
+        "idade": "65 ou menos",
+        "temperatura": "39 ou menos",
+        "classe": "emergência",
+    },
+    {
+        "pressão_sistólica": "abaixo de 90",
+        "frequência_cardíaca": "120 ou menos",
+        "idade": "65 ou menos",
+        "temperatura": "39 ou menos",
+        "classe": "emergência",
+    },
+    {
+        "pressão_sistólica": "90 a 180",
+        "frequência_cardíaca": "acima de 120",
+        "idade": "acima de 65",
+        "temperatura": "39 ou menos",
+        "classe": "urgente",
+    },
+    {
+        "pressão_sistólica": "90 a 180",
+        "frequência_cardíaca": "acima de 120",
+        "idade": "65 ou menos",
+        "temperatura": "39 ou menos",
+        "classe": "normal",
+    },
+    {
+        "pressão_sistólica": "90 a 180",
+        "frequência_cardíaca": "120 ou menos",
+        "idade": "acima de 65",
+        "temperatura": "39 ou menos",
+        "classe": "normal",
+    },
+    {
+        "pressão_sistólica": "90 a 180",
+        "frequência_cardíaca": "120 ou menos",
+        "idade": "65 ou menos",
+        "temperatura": "acima de 39",
+        "classe": "urgente",
+    },
+    {
+        "pressão_sistólica": "90 a 180",
+        "frequência_cardíaca": "120 ou menos",
+        "idade": "65 ou menos",
+        "temperatura": "39 ou menos",
+        "classe": "normal",
+    },
+]
+caracteristicas_triagem = [
+    "pressão_sistólica",
+    "frequência_cardíaca",
+    "idade",
+    "temperatura",
+]
+arvore_triagem = ID3(
+    exemplos_triagem,
+    caracteristicas_triagem,
+    "classe",
+    min_samples=1,
+)
+
+
+def imprimir_arvore(no, recuo=""):
+    if "classe" in no:
+        print(f"{recuo}-> {no['classe']}")
+        return
+
+    print(f"{recuo}{no['caracteristica']}")
+    for valor, filho in no["ramos"].items():
+        print(f"{recuo}  [{valor}]")
+        imprimir_arvore(filho, recuo + "    ")
+
+
+print("Árvore de decisão de triagem (ID3):")
+imprimir_arvore(arvore_triagem)
+
+# Gera uma imagem da árvore de triagem com Graphviz.
+visualizar_arvore(
+    arvore_triagem,
+    nome_arquivo=str(Path(__file__).with_name("arvore_triagem")),
+    formato="png",
+)
 
 # Variáveis: renda, idade, score_credito, divida_atual, historico_pagamentos
 # Árvore resultante:
